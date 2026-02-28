@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Website Builder</title>
+    <style>
+        body { font-family: sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
+        textarea { width: 100%; height: 100px; margin-top: 10px; margin-bottom: 10px; padding: 10px; }
+        select, button { padding: 10px; margin-bottom: 20px; font-size: 16px; }
+        iframe { width: 100%; height: 600px; border: 2px solid #333; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+    <h2>Build a Website with AI</h2>
+    
+    <label for="aiModel">Choose your AI:</label>
+    <select id="aiModel">
+        <option value="openai">ChatGPT (OpenAI)</option>
+        <option value="claude">Claude (Anthropic)</option>
+    </select>
+
+    <textarea id="promptInput" placeholder="Describe the website you want to build... (e.g., A sleek portfolio site for a photographer)"></textarea>
+    
+    <button onclick="generateWebsite()">Generate Website</button>
+
+    <h3>Live Preview:</h3>
+    <iframe id="websitePreview"></iframe>
+
+    <script>
+        async function generateWebsite() {
+            const prompt = document.getElementById('promptInput').value;
+            const modelChoice = document.getElementById('aiModel').value;
+            const preview = document.getElementById('websitePreview');
+            
+            preview.srcdoc = "<h2>Generating your site... please wait. This can take 10-20 seconds.</h2>";
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        prompt: prompt,
+                        modelChoice: modelChoice 
+                    })
+                });
+
+                const data = await response.json();
+                preview.srcdoc = data.htmlContent;
+                
+            } catch (error) {
+                console.error("Error:", error);
+                preview.srcdoc = "<h2>Error generating website. Check your backend console.</h2>";
+            }
+        }
+    </script>
+</body>
+</html>
